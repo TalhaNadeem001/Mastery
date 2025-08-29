@@ -57,12 +57,10 @@ async def generate_node_data(request) -> dict:
     2. Generate a step-by-step checklist of what a learner should do to complete this node. 
     - Checklist items must be actionable and specific.
     - Order steps logically from beginner-friendly to more challenging.
-    3. For each checklist item, suggest 1-2 high-quality resources (free if possible).
 
     Return the response in strict JSON with three fields:
     - "overview": a short paragraph
     - "checklist": a list of steps
-    - "resources": a list of objects where each object maps a checklist step to suggested resources
     """
 
     response = client.responses.create(
@@ -80,8 +78,7 @@ async def generate_node_data(request) -> dict:
             {"topic": topic, "levels.level": node.level, "levels.skills.id": node.id},
             {"$set": {
                 "levels.$[lvl].skills.$[skill].overview": node_data["overview"],
-                "levels.$[lvl].skills.$[skill].checklist": node_data["checklist"],
-                "levels.$[lvl].skills.$[skill].resources": node_data["resources"]
+                "levels.$[lvl].skills.$[skill].checklist": node_data["checklist"]
             }},
             array_filters=[
                 {"lvl.level": node.level},

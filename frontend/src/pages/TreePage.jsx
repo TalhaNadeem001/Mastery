@@ -31,10 +31,16 @@ function TreePage() {
       <TransformWrapper
         initialScale={0.7}
         minScale={0.2}
+        centerOnInit={false}
         maxScale={3}
-        centerOnInit
-        wheel={{ step: 0.1 }}
+        wheel={{ step: 0.1, limitsOnWheel: false, }}
         doubleClick={{ disabled: true }}
+        options={{
+          limitToBounds: false, // disables the automatic snapping back to bounds
+          centerZoomedOut: false,
+        }}
+        pan={{ velocity: false }}
+        pinch={{ velocity: false }}
       >
         <TransformComponent>
           <div className="w-[2000px] h-screen flex justify-center items-center">

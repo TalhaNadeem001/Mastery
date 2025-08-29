@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { useTreeLayout, useClickOutside, useSvgRender, useFetchNodeDetails } from "../hooks/treepagehooks";
+import { useTreeLayout, useSvgRender, useFetchNodeDetails } from "../hooks/treepagehooks";
 import { NodePopup } from "./NodePopup";
+import NodeInfoCard from "./nodeInfoCard";
 
 const LEVEL_SPACING = 150;
 
@@ -13,11 +14,10 @@ const RadialSkillTree = ({ skillTree }) => {
   const [selectedNode, setSelectedNode] = useState(null);
   const [genNode, setGenNode] = useState(null);
   const [completedNodes, setCompletedNodes] = useState(new Set());
-  const popupRef = useRef();
+  const [coordinates, setCoordinates] = useState(false);
 
   useTreeLayout(skillTree, LEVEL_SPACING, setDimensions, setAllNodes, setLinks);
-  useClickOutside(popupRef, () => setSelectedNode(null));
-  useSvgRender(svgRef, allNodes, links, dimensions, completedNodes, setSelectedNode, setGenNode);
+  useSvgRender(svgRef, allNodes, links, dimensions, completedNodes, setSelectedNode, setGenNode, setCoordinates);
   useFetchNodeDetails(selectedNode, skillTree, setSelectedNode, svgRef, allNodes, setGenNode);
   
   const toggleCompleted = (nodeId) => {
@@ -53,21 +53,22 @@ const RadialSkillTree = ({ skillTree }) => {
     setSelectedNode(null); // close popup
   };
 
-  console.log("outer: ", genNode)
+  console.log("outer: ", genNode);
 
   return (
     <div style={{ position: "relative" }}>
       <svg ref={svgRef}></svg>
 
       {selectedNode && (
-        <NodePopup
-          popupRef={popupRef}
-          selectedNode={selectedNode}
-          genNode={genNode}
-          completedNodes={completedNodes}
-          toggleCompleted={toggleCompleted}
-          setSelectedNode={setSelectedNode}
-        />
+        // <NodePopup
+        //   popupRef={popupRef}
+        //   selectedNode={selectedNode}
+        //   genNode={genNode}
+        //   completedNodes={completedNodes}
+        //   toggleCompleted={toggleCompleted}
+        //   setSelectedNode={setSelectedNode}
+        // />
+        <NodeInfoCard coords={coordinates} onClose={() => setSelectedNode(null)} data={genNode}/>
       )}
     </div>
   );

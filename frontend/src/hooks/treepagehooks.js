@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { buildHierarchy, layoutNodes } from "../utils/treeUtils";
 import * as d3 from "d3";
 import axios from "axios";
@@ -15,22 +15,7 @@ export function useTreeLayout(skillTree, LEVEL_SPACING, setDimensions, setAllNod
   }, [skillTree, LEVEL_SPACING, setDimensions, setAllNodes, setLinks]);
 }
 
-export function useClickOutside(ref, onClickOutside) {
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (ref.current && !ref.current.contains(event.target)) {
-        onClickOutside();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [ref, onClickOutside]);
-}
-
-export function useSvgRender(svgRef, allNodes, links, dimensions, completedNodes, setSelectedNode, setGenNode) {
+export function useSvgRender(svgRef, allNodes, links, dimensions, completedNodes, setSelectedNode, setGenNode, setCoordinates) {
   useEffect(() => {
     if (!allNodes.length) return;
 
@@ -76,6 +61,7 @@ export function useSvgRender(svgRef, allNodes, links, dimensions, completedNodes
       .on("click", (event, d) => {
         setSelectedNode({ ...d.data });
         setGenNode({...d.data});
+        setCoordinates({x: d.xPos, y: d.yPos})
       });
 
     nodeElements
@@ -134,7 +120,7 @@ export function useFetchNodeDetails(
 
             const updatedNodeData = {
             ...selectedNode,
-            ...response.data
+            ...response.data.node_data
             };
 
             // update genNode state safely
@@ -156,10 +142,21 @@ export function useFetchNodeDetails(
         };
 
         fetchNodeDetails();
-
-        return () => {
-        cancelled = true;
-        };
     }, [selectedNode, skillTree.topic, svgRef, allNodes, setGenNode]);
   
+}
+
+export function useClickOutside(ref, callback) {
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (ref.current && !ref.current.contains(event.target)) {
+        callback(); // run your function when clicking outside
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [ref, callback]);
 }
