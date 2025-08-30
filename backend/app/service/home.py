@@ -66,7 +66,7 @@ async def find_topic_name(query: str) -> str:
         best_match = results[0]
         score = best_match.get("score", 0)  # Atlas adds similarity score
         print(score)
-        if score >= 0.85:
+        if score >= 0.90:
             return best_match["name"]
 
     # Step 5: Save new topic if no close match
